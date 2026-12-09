@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentbus/payloads.schema.json",
+  "title": "AgentBus payload ops",
+  "description": "Decoded payload JSON by op (protocol v1.3 with v1.4 additions). approval_request is documented only as carrying a summary field; its other fields are not specified.",
+  "type": "object",
+  "required": ["op"],
+  "properties": {"op": {"type": "string"}},
+  "oneOf": [
+    {"$ref": "#/$defs/ping"},
+    {"$ref": "#/$defs/pong"},
+    {"$ref": "#/$defs/doc_summary"},
+    {"$ref": "#/$defs/doc_summary_result"},
+    {"$ref": "#/$defs/drp_filed"},
+    {"$ref": "#/$defs/output_filed"},
+    {"$ref": "#/$defs/drp_merged"},
+    {"$ref": "#/$defs/drp_timeout"},
+    {"$ref": "#/$defs/deferred_report"},
+    {"$ref": "#/$defs/approval_request"}
+  ],
+  "$defs": {
+    "page_id": {"type": "string", "pattern": "^([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"},
+    "drp_id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "ping": {
+      "description": "QUERY. Heartbeats may add hb (marker) and ttl_h (hours; 24 when absent).",
+      "type": "object",
+      "properties": {"op": {"const": "ping"}, "hb": {"const": 1}, "ttl_h": {"type": "integer", "minimum": 1}},
+      "required": ["op"], "additionalProperties": false
+    },
+    "pong": {
+      "description": "RESULT replying to a ping. Must be exactly {\"op\":\"pong\"}.",
+      "type": "object", "properties": {"op": {"const": "pong"}}, "required": ["op"], "additionalProperties": false
+    },
+    "doc_summary": {
+      "type": "object",
+      "properties": {"op": {"const": "doc_summary"}, "page_id": {"$ref": "#/$defs/page_id"}},
+      "required": ["op", "page_id"], "additionalProperties": false
+    },
+    "doc_summary_result": {
+      "type": "object",
+      "properties": {
+        "op": {"const": "doc_summary_result"},
+        "page_id": {"$ref": "#/$defs/page_id"},
+        "summary": {"type": "string", "maxLength": 300, "pattern": "^[^*_\\[\\]`#\\\\\"\\n]*$"}
+      },
+      "required": ["op", "page_id", "summary"], "additionalProperties": false
+    },
+    "drp_filed": {
+      "type": "object",
+      "properties": {"op": {"const": "drp_filed"}, "drp_id": {"$ref": "#/$defs/drp_id"}, "page_id": {"$ref": "#/$defs/page_id"}},
+      "required": ["op", "drp_id", "page_id"], "additionalProperties": false
+    },
+    "output_filed": {
+      "type": "object",
+      "properties": {"op": {"const": "output_filed"}, "page_id": {"$ref": "#/$defs/page_id"}},
+      "required": ["op", "page_id"]
+    },
+    "drp_merged": {
+      "type": "object",
+      "properties": {"op": {"const": "drp_merged"}, "drp_id": {"$ref": "#/$defs/drp_id"}, "page_id": {"$ref": "#/$defs/page_id"}},
+      "required": ["op", "drp_id", "page_id"], "additionalProperties": false
+    },
+    "drp_timeout": {
+      "type": "object",
+      "properties": {"op": {"const": "drp_timeout"}, "drp_id": {"$ref": "#/$defs/drp_id"}},
+      "required": ["op", "drp_id"], "additionalProperties": false
+    },
+    "deferred_report": {
+      "type": "object",
+      "properties": {
+        "op": {"const": "deferred_report"},
+        "lines": {"type": "array", "items": {"type": "string", "pattern": "^[^\\\\\"]*$"}}
+      },
+      "required": ["op", "lines"], "additionalProperties": false
+    },
+    "approval_request": {
+      "type": "object",
+      "properties": {"op": {"const": "approval_request"}, "summary": {"type": "string"}},
+      "required": ["op", "summary"]
+    }
+  }
+}

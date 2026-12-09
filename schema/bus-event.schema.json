@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agentbus/bus-event.schema.json",
+  "title": "AgentBus bus row",
+  "description": "One row of the AgentBus bus table (protocol v1.3). Field names follow the Notion properties; created and updated are set by Notion.",
+  "type": "object",
+  "required": ["event_id", "type", "from", "to", "status", "payload", "payload_sha256"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique ID. Agent rows: <agent>-<yyyymmddTHHMMSSZ>-<NNN>. Timer rows: timer-<timer_id>-<yyyymmddTHHMMSSZ>. Deferred reports: claude-deferred-<yyyymmddTHHMMSSZ>.",
+      "minLength": 1
+    },
+    "type": {"enum": ["QUERY", "RESULT", "ACK"]},
+    "from": {"$ref": "#/$defs/agent"},
+    "to": {"$ref": "#/$defs/agent"},
+    "claimed_by": {"anyOf": [{"$ref": "#/$defs/agent"}, {"type": "null"}]},
+    "claimed_at": {"type": ["string", "null"], "format": "date-time"},
+    "attempts": {"type": ["integer", "null"], "minimum": 0},
+    "reply_to_event_id": {"type": ["string", "null"]},
+    "status": {"enum": ["new", "claimed", "done", "failed"]},
+    "payload": {
+      "type": "string",
+      "description": "Compact one-line JSON object with a string op. Must not contain backslashes, URLs, domain names or dotted file names. See payloads.schema.json."
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 of the payload's UTF-8 bytes."
+    },
+    "error": {"type": ["string", "null"]},
+    "approval": {"enum": ["pending", "approved", "denied", null]},
+    "decided_at": {"type": ["string", "null"], "format": "date-time"},
+    "approval_token": {"type": ["string", "null"]},
+    "created": {"type": "string", "format": "date-time"},
+    "updated": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "agent": {
+      "type": "string",
+      "description": "An agent name configured as a select option. Reference deployment: Claude, Muse, dots, Codex, Antigravity.",
+      "minLength": 1
+    }
+  }
+}
